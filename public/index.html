@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de Admisiones Hospitalarias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14202B; --paper:#F7F8F6; --card:#FFFFFF;
+  --teal:#0F6E63; --amber:#C8791A; --crimson:#A8332B;
+  --line:#DCE1DD; --muted:#5E6B72;
+  --r:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif; font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- Encabezado ---------- */
+header{border-bottom:1px solid var(--line);background:var(--card)}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;justify-content:space-between;padding:26px 0}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:30px;letter-spacing:-.02em;line-height:1.15}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.stack{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);text-align:right;letter-spacing:.02em}
+.stack b{color:var(--teal);font-weight:500}
+
+/* ---------- Barra de búsqueda ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:24px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+label{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input,select{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r);
+  font-family:inherit;font-size:14px;background:var(--paper);color:var(--ink);
+}
+input#q-id{font-family:'JetBrains Mono',monospace;font-size:13px}
+input:focus,select:focus{outline:2px solid var(--teal);outline-offset:-1px;background:var(--card)}
+.acciones{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button{
+  font-family:inherit;font-size:14px;font-weight:500;padding:9px 18px;
+  border:1px solid var(--ink);border-radius:var(--r);cursor:pointer;
+  background:var(--ink);color:var(--paper);transition:opacity .15s;
+}
+button.ghost{background:transparent;color:var(--ink)}
+button:hover{opacity:.82}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* ---------- Métricas ---------- */
+.metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+.metrica{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.metrica .n{font-family:'Fraunces',serif;font-size:26px;font-weight:700;line-height:1}
+.metrica .l{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:6px}
+.barra{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.barra span{display:block;height:100%;background:var(--teal)}
+
+/* ---------- Fichas de admisión (elemento distintivo) ---------- */
+.conteo{font-size:13px;color:var(--muted);margin-bottom:12px}
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.ficha{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 18px 16px 22px;position:relative;overflow:hidden;
+}
+/* Pestaña lateral de color según el resultado del examen: replica la
+   lengüeta de color de una historia clínica física. */
+.ficha::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--muted)}
+.ficha[data-r="Normal"]::before{background:var(--teal)}
+.ficha[data-r="Abnormal"]::before{background:var(--crimson)}
+.ficha[data-r="Inconclusive"]::before{background:var(--amber)}
+.fid{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.03em}
+.fnom{font-family:'Fraunces',serif;font-size:19px;font-weight:500;margin:2px 0 10px}
+.fdatos{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px}
+.fdatos dt{color:var(--muted)}
+.fdatos dd{font-weight:500}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;border:1px solid currentColor;margin-top:12px}
+.tag.Normal{color:var(--teal)} .tag.Abnormal{color:var(--crimson)} .tag.Inconclusive{color:var(--amber)}
+
+.estado{padding:36px 0;text-align:center;color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:44px;padding:20px 0;font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <div>
+      <h1>Registro de Admisiones Hospitalarias</h1>
+      <p class="sub">Consulta de historias de admisión sobre base de datos serverless</p>
+    </div>
+    <div class="stack">
+      Firebase Hosting · <b>Cloud Functions</b> · Cloud Firestore<br>
+      Patrón de despliegue de microservicios serverless
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="metricas" id="metricas" aria-label="Resumen del conjunto de datos"></section>
+
+  <section class="panel">
+    <div class="grid">
+      <div>
+        <label for="q-id">Identificador de admisión</label>
+        <input id="q-id" placeholder="ADM-3F9A21C4-00042" autocomplete="off">
+      </div>
+      <div>
+        <label for="q-paciente">Paciente</label>
+        <input id="q-paciente" placeholder="Nombre o inicio del nombre" autocomplete="off">
+      </div>
+      <div>
+        <label for="q-condicion">Condición médica</label>
+        <select id="q-condicion">
+          <option value="">Todas</option>
+          <option>Diabetes</option><option>Hypertension</option><option>Obesity</option>
+          <option>Cancer</option><option>Asthma</option><option>Arthritis</option>
+        </select>
+      </div>
+      <div>
+        <label for="q-hospital">Hospital</label>
+        <input id="q-hospital" placeholder="Nombre exacto del hospital" autocomplete="off">
+      </div>
+    </div>
+    <div class="acciones">
+      <button id="btn-buscar">Buscar</button>
+      <button id="btn-limpiar" class="ghost">Limpiar filtros</button>
+      <button id="btn-mas" class="ghost">Cargar más</button>
+    </div>
+  </section>
+
+  <p class="conteo" id="conteo"></p>
+  <section class="fichas" id="fichas"></section>
+  <p class="estado" id="estado">Cargando admisiones…</p>
+
+</main>
+
+<footer class="wrap">
+  Datos sintéticos — Kaggle, <em>Healthcare Dataset</em> (prasad22). Ningún dato corresponde a personas reales.
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Cliente de la API serverless.
+   Firebase Hosting reescribe /api/* hacia cada Cloud Function, por lo
+   que el navegador nunca habla directamente con Firestore.
+------------------------------------------------------------------ */
+const API = "/api";
+const $ = (s) => document.querySelector(s);
+let cursor = null;
+
+const estado  = $("#estado");
+const fichas  = $("#fichas");
+const conteo  = $("#conteo");
+
+async function pedir(ruta) {
+  const r = await fetch(API + ruta);
+  if (!r.ok) throw new Error((await r.json()).error || "Error " + r.status);
+  return r.json();
+}
+
+function ficha(a) {
+  const el = document.createElement("article");
+  el.className = "ficha";
+  el.dataset.r = a.resultado_prueba;
+  el.innerHTML = `
+    <p class="fid">${a.admision_id}</p>
+    <h2 class="fnom">${a.paciente}</h2>
+    <dl class="fdatos">
+      <dt>Condición</dt><dd>${a.condicion_medica}</dd>
+      <dt>Hospital</dt><dd>${a.hospital}</dd>
+      <dt>Médico</dt><dd>${a.medico}</dd>
+      <dt>Ingreso</dt><dd>${a.fecha_admision ?? "—"}</dd>
+      <dt>Estancia</dt><dd>${a.dias_estancia ?? "—"} días</dd>
+      <dt>Facturado</dt><dd>$${Number(a.monto_facturado).toLocaleString("es-CO")}</dd>
+    </dl>
+    <span class="tag ${a.resultado_prueba}">Examen: ${a.resultado_prueba}</span>`;
+  return el;
+}
+
+function pintar(lista, reemplazar = true) {
+  if (reemplazar) fichas.innerHTML = "";
+  lista.forEach((a) => fichas.appendChild(ficha(a)));
+  conteo.textContent = fichas.children.length + " admisiones en pantalla";
+}
+
+async function cargarMetricas() {
+  try {
+    const d = await pedir("/estadisticas");
+    const max = Math.max(...d.por_condicion.map((c) => c.total), 1);
+    $("#metricas").innerHTML =
+      `<div class="metrica"><p class="n">${d.total_admisiones.toLocaleString("es-CO")}</p>
+        <p class="l">Admisiones cargadas</p></div>` +
+      d.por_condicion.slice(0, 4).map((c) =>
+        `<div class="metrica"><p class="n">${c.total.toLocaleString("es-CO")}</p>
+          <p class="l">${c.condicion}</p>
+          <div class="barra"><span style="width:${(c.total / max) * 100}%"></span></div></div>`
+      ).join("");
+  } catch (e) { console.warn(e); }
+}
+
+async function listar(continuar = false) {
+  estado.textContent = "Consultando…";
+  try {
+    const d = await pedir(`/admisiones?limite=20${continuar && cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`);
+    cursor = d.siguiente_cursor;
+    pintar(d.datos, !continuar);
+    estado.textContent = d.datos.length ? "" : "No hay más registros.";
+  } catch (e) { estado.textContent = "No se pudo consultar la API: " + e.message; }
+}
+
+async function buscar() {
+  const id = $("#q-id").value.trim();
+  estado.textContent = "Consultando…";
+  try {
+    if (id) {                                   // Búsqueda por ID principal
+      const a = await pedir("/admision?id=" + encodeURIComponent(id));
+      pintar([a]); estado.textContent = ""; return;
+    }
+    const p = new URLSearchParams();            // Búsqueda por columnas secundarias
+    if ($("#q-paciente").value.trim()) p.set("paciente", $("#q-paciente").value.trim());
+    if ($("#q-condicion").value)       p.set("condicion", $("#q-condicion").value);
+    if ($("#q-hospital").value.trim()) p.set("hospital", $("#q-hospital").value.trim());
+    if (![...p].length) return listar(false);
+
+    const d = await pedir("/buscar?" + p.toString());
+    pintar(d.datos);
+    estado.textContent = d.total ? "" : "Ningún registro coincide con los filtros aplicados.";
+  } catch (e) {
+    fichas.innerHTML = ""; conteo.textContent = "";
+    estado.textContent = e.message;
+  }
+}
+
+$("#btn-buscar").addEventListener("click", buscar);
+$("#btn-mas").addEventListener("click", () => listar(true));
+$("#btn-limpiar").addEventListener("click", () => {
+  ["#q-id", "#q-paciente", "#q-hospital"].forEach((s) => ($(s).value = ""));
+  $("#q-condicion").value = ""; cursor = null; listar(false);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Enter") buscar(); });
+
+cargarMetricas();
+listar();
+</script>
+</body>
+</html>

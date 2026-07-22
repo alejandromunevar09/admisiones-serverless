@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // La aplicacion web NO accede a Firestore directamente: toda lectura
+    // pasa por las Cloud Functions, que usan el Admin SDK y omiten estas
+    // reglas. Por eso el acceso desde el cliente queda cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

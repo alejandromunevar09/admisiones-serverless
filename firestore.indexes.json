@@ -1,0 +1,46 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "admisiones",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "condicion_norm", "order": "ASCENDING" },
+        { "fieldPath": "paciente_norm", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "admisiones",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "hospital_norm", "order": "ASCENDING" },
+        { "fieldPath": "paciente_norm", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "admisiones",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "condicion_norm", "order": "ASCENDING" },
+        { "fieldPath": "hospital_norm", "order": "ASCENDING" },
+        { "fieldPath": "paciente_norm", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "admisiones",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "condicion_norm", "order": "ASCENDING" },
+        { "fieldPath": "admision_id", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "admisiones",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "hospital_norm", "order": "ASCENDING" },
+        { "fieldPath": "admision_id", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

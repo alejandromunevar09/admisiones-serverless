@@ -1,0 +1,24 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs20"
+    }
+  ],
+  "hosting": {
+    "public": "public",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      { "source": "/api/admisiones",        "function": "listarAdmisiones" },
+      { "source": "/api/admision",          "function": "obtenerAdmision" },
+      { "source": "/api/buscar",            "function": "buscarAdmisiones" },
+      { "source": "/api/estadisticas",      "function": "estadisticas" },
+      { "source": "**", "destination": "/index.html" }
+    ]
+  }
+}
